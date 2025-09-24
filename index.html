@@ -1,0 +1,26 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Countdown Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-black text-cyan-400 min-h-screen flex flex-col items-center p-6">
+<h1 class="text-4xl font-bold mb-6 text-center neon-text">🚀 Event Dashboard 🚀</h1>
+
+<div class="flex flex-col items-center gap-4 mb-4">
+  <a href="addevent.html" class="btn">Add Event</a>
+  <a href="settings.html" class="btn">Settings</a>
+  <a href="about.html" class="btn">About</a>
+</div>
+
+<div id="events-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+<script src="main.js"></script>
+<script>
+renderEvents(); // Populate events dashboard
+</script>
+</body>
+</html>

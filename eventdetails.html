@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Details</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-black text-cyan-400 flex flex-col items-center justify-center min-h-screen p-6">
+<h1 id="event-title" class="text-5xl font-bold neon-text mb-6"></h1>
+<p id="event-desc" class="text-xl mb-8 text-center"></p>
+
+<div id="countdown-full" class="flex gap-6 justify-center"></div>
+<p id="message" class="mt-8 text-3xl font-bold text-green-400 hidden animate-pulse">🎉 Event Live! 🎉</p>
+<a href="index.html" class="btn mt-8">Back to Dashboard</a>
+
+<script src="js/main.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const index = params.get('index');
+let events = JSON.parse(localStorage.getItem('neonEvents')) || [];
+if(events[index]){
+  const e = events[index];
+  document.getElementById('event-title').textContent = e.title;
+  document.getElementById('event-desc').textContent = e.desc;
+  startCountdownFull(e, 'countdown-full', () => document.getElementById('message').classList.remove('hidden'));
+}
+</script>
+</body>
+</html>

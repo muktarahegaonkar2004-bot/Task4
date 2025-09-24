@@ -1,0 +1,213 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Interactive Neon Countdown</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body { margin:0; font-family:'Poppins',sans-serif; display:flex; justify-content:center; align-items:center; min-height:100vh; transition:background 0.5s, color 0.5s; overflow:hidden; }
+body.dark { background:#0a0a0a; color:#0ff; }
+body.light { background:#f0f0f0; color:#0aa; }
+
+.card { background: rgba(0,0,0,0.75); backdrop-filter: blur(10px); padding:2rem; border-radius:1rem; text-align:center; box-shadow:0 0 20px #0ff; transition:box-shadow 0.5s, background 0.5s; width:90%; max-width:800px;}
+body.light .card { background: rgba(255,255,255,0.85); box-shadow:0 0 20px #0aa;}
+
+h1 { font-size:2rem; font-weight:900; text-shadow:0 0 15px #0ff; margin-bottom:1rem; transition:text-shadow 0.5s; }
+body.light h1 { text-shadow:0 0 15px #0aa; }
+
+.countdown-container { display:flex; justify-content:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+@media(max-width:600px){ .countdown-container { flex-direction:column; gap:0.5rem; } }
+
+.flip { perspective:1200px; }
+.flip-inner { transition: transform 0.8s; transform-style: preserve-3d; }
+.flip-front, .flip-back { backface-visibility:hidden; display:inline-block; padding:1rem 2rem; border-radius:1rem; min-width:80px; font-size:2rem; font-weight:900; color:#fff; text-shadow:0 0 5px #0ff,0 0 10px #0ff; background: rgba(0,0,0,0.85); border:2px solid rgba(0,255,255,0.3); transition:all 0.3s;}
+body.light .flip-front, body.light .flip-back { background:#fff; color:#0aa; border:2px solid rgba(0,170,170,0.3); text-shadow:0 0 5px #0aa,0 0 10px #0aa;}
+.flip-back { transform: rotateX(180deg); }
+
+.label { font-size:0.75rem; font-weight:600; margin-top:0.25rem; transition:color 0.3s; }
+body.light .label { color:#0aa; }
+
+.btn { margin:0.5rem; padding:0.75rem 1.5rem; border-radius:0.5rem; font-weight:700; color:#000; background:#0ff; border:none; cursor:pointer; transition:0.3s; }
+body.light .btn { background:#0aa; color:#fff; }
+.btn:hover { transform:translateY(-2px) scale(1.1); box-shadow:0 0 20px #0ff,0 0 40px #0ff,0 0 60px #0ff; }
+body.light .btn:hover { box-shadow:0 0 20px #0aa,0 0 40px #0aa,0 0 60px #0aa; }
+
+input { margin:0.25rem; padding:0.5rem 1rem; border-radius:0.5rem; border:2px solid #0ff; background: rgba(0,0,0,0.85); color:#0ff; font-weight:600; outline:none; transition:0.3s;}
+body.light input { background:#fff; color:#0aa; border:2px solid #0aa;}
+
+#message { font-size:1.5rem; margin-top:0.5rem; color:#0f0; text-shadow:0 0 10px #16a34a,0 0 20px #22c55e; display:none; transition:text-shadow 0.3s, color 0.3s;}
+body.light #message { color:#0a0; text-shadow:0 0 10px #0a0,0 0 20px #0aa;}
+
+#background { position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+
+/* Top-right neon toggle buttons */
+@keyframes neonPulse { 0%,100% { box-shadow:0 0 10px #0ff,0 0 20px #0ff,0 0 30px #0ff; transform: rotate(0deg);} 50% { box-shadow:0 0 20px #0ff,0 0 40px #0ff,0 0 60px #0ff; transform: rotate(10deg);} }
+
+#theme-toggle-top, #fullscreen-btn, #embed-btn { padding:0.5rem 1rem; font-size:1.2rem; border-radius:0.5rem; cursor:pointer; z-index:50; border:none; animation:neonPulse 1.5s infinite alternate; margin-left:0.5rem; }
+#theme-toggle-top { position:fixed; top:1rem; right:1rem; background:#0ff; color:#000; }
+#fullscreen-btn { position:fixed; top:1rem; right:6rem; background:#0ff; color:#000; }
+#embed-btn { position:fixed; top:1rem; right:11rem; background:#0ff; color:#000; }
+
+body.light #theme-toggle-top, body.light #fullscreen-btn, body.light #embed-btn { background:#0aa; color:#fff; animation:neonPulse 1.5s infinite alternate; }
+#theme-toggle-top:hover, #fullscreen-btn:hover, #embed-btn:hover { transform:translateY(-2px) scale(1.1); }
+
+/* Particle background */
+.particle { position:absolute; border-radius:50%; background: rgba(0,255,255,0.4); pointer-events:none; }
+body.light .particle { background: rgba(0,170,170,0.3); }
+
+</style>
+</head>
+<body class="dark">
+
+<div id="background"></div>
+
+<!-- Top-right neon buttons -->
+<button id="embed-btn">📎 Embed</button>
+<button id="fullscreen-btn">🖥️ Fullscreen</button>
+<button id="theme-toggle-top">🌗</button>
+
+<div class="card">
+<h1>🎆 Countdown for an Event 🎆</h1><br><br>
+
+<div class="countdown-container">
+  <div>
+    <div class="flip"><div class="flip-inner" id="days-inner"><span class="flip-front" id="days">00</span><span class="flip-back" id="days-back">00</span></div></div>
+    <div class="label">Days</div>
+  </div>
+  <div>
+    <div class="flip"><div class="flip-inner" id="hours-inner"><span class="flip-front" id="hours">00</span><span class="flip-back" id="hours-back">00</span></div></div>
+    <div class="label">Hours</div>
+  </div>
+  <div>
+    <div class="flip"><div class="flip-inner" id="minutes-inner"><span class="flip-front" id="minutes">00</span><span class="flip-back" id="minutes-back">00</span></div></div>
+    <div class="label">Minutes</div>
+  </div>
+  <div>
+    <div class="flip"><div class="flip-inner" id="seconds-inner"><span class="flip-front" id="seconds">00</span><span class="flip-back" id="seconds-back">00</span></div></div>
+    <div class="label">Seconds</div>
+  </div>
+</div>
+
+<div class="flex justify-center flex-wrap mt-2">
+  <button class="btn" id="pause-btn">⏸ Pause</button>
+  <button class="btn hidden" id="resume-btn">▶ Resume</button>
+  <button class="btn" id="reset-btn">🔄 Reset</button>
+  <button class="btn" id="share-btn">📤 Share</button>
+  <button class="btn" id="calendar-btn">📅 Add to Calendar</button>
+</div>
+
+<input type="datetime-local" id="custom-date">
+<p id="message">🎉 Event Live! 🎉</p>
+<div id="embed-code" class="hidden"></div>
+</div>
+
+<script>
+// Countdown logic
+let targetDate = new Date("2025-12-31T23:59:59").getTime();
+let timerInterval, isPaused=false;
+
+function flipNumber(id,num){
+  const front=document.getElementById(id);
+  const back=document.getElementById(id+"-back");
+  const inner=document.getElementById(id+"-inner");
+  if(front.textContent!==String(num).padStart(2,'0')){
+    back.textContent=String(num).padStart(2,'0');
+    inner.style.transform="rotateX(180deg)";
+    setTimeout(()=>{ front.textContent=String(num).padStart(2,'0'); inner.style.transform="rotateX(0deg)"; },800);
+  }
+}
+
+function updateCountdown(){
+  const now = new Date().getTime();
+  const dist = targetDate - now;
+  if(dist<=0){
+    document.getElementById("message").style.display="block";
+    clearInterval(timerInterval);
+    return;
+  }
+  const days=Math.floor(dist/(1000*60*60*24));
+  const hours=Math.floor((dist%(1000*60*60*24))/(1000*60*60));
+  const minutes=Math.floor((dist%(1000*60*60))/(1000*60));
+  const seconds=Math.floor((dist%(1000*60))/1000);
+
+  flipNumber("days",days);
+  flipNumber("hours",hours);
+  flipNumber("minutes",minutes);
+  flipNumber("seconds",seconds);
+}
+
+function startTimer(){ clearInterval(timerInterval); timerInterval=setInterval(()=>{ if(!isPaused) updateCountdown(); },1000);}
+function resetTimer(){ isPaused=false; document.getElementById("pause-btn").classList.remove("hidden"); document.getElementById("resume-btn").classList.add("hidden"); document.getElementById("message").style.display="none"; updateCountdown(); startTimer();}
+
+document.getElementById("pause-btn").onclick = ()=>{ isPaused=true; document.getElementById("pause-btn").classList.add("hidden"); document.getElementById("resume-btn").classList.remove("hidden");};
+document.getElementById("resume-btn").onclick = ()=>{ isPaused=false; document.getElementById("resume-btn").classList.add("hidden"); document.getElementById("pause-btn").classList.remove("hidden");};
+document.getElementById("reset-btn").onclick = ()=>{ resetTimer(); };
+document.getElementById("custom-date").addEventListener("change",(e)=>{ const d=new Date(e.target.value); if(!isNaN(d)){ targetDate=d.getTime(); resetTimer(); }});
+
+// Share
+document.getElementById("share-btn").onclick = ()=>{
+  const url = new URL(window.location.href);
+  url.searchParams.set('target', targetDate);
+  navigator.clipboard.writeText(url.href);
+  alert("Countdown link copied!");
+};
+
+// Theme toggle
+document.getElementById("theme-toggle-top").onclick = ()=>{
+  document.body.classList.toggle("dark");
+  document.body.classList.toggle("light");
+};
+
+// Fullscreen toggle
+document.getElementById("fullscreen-btn").onclick = ()=>{
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+};
+
+// Embed code generation
+document.getElementById("embed-btn").onclick = ()=>{
+  const embedCode = `<iframe src="${window.location.href}" width="400" height="300" frameborder="0"></iframe>`;
+  navigator.clipboard.writeText(embedCode);
+  alert("Embed code copied to clipboard!");
+};
+
+// Calendar Integration
+document.getElementById("calendar-btn").onclick = ()=>{
+  const start = new Date(targetDate).toISOString().replace(/-|:|\.\d+/g,"");
+  const end = new Date(targetDate + 60*60*1000).toISOString().replace(/-|:|\.\d+/g,"");
+  const title = encodeURIComponent("Countdown Event");
+  const details = encodeURIComponent("Don't miss the countdown!");
+  const location = encodeURIComponent(window.location.href);
+  // Google Calendar URL
+  const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${details}&location=${location}`;
+  window.open(gcal,"_blank");
+};
+
+// Particle background
+const bg=document.getElementById("background");
+const particles=[];
+for(let i=0;i<100;i++){ particles.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,r:Math.random()*3+1,d:Math.random()*2+1}); }
+function drawBG(){
+  bg.innerHTML="";
+  particles.forEach(p=>{
+    const el=document.createElement("div");
+    el.classList.add("particle");
+    el.style.width=p.r*2+"px";
+    el.style.height=p.r*2+"px";
+    el.style.left=p.x+"px";
+    el.style.top=p.y+"px";
+    el.style.background=document.body.classList.contains("light") ? "rgba(0,170,170,0.3)" : "rgba(0,255,255,0.5)";
+    bg.appendChild(el);
+    p.y+=p.d;
+    if(p.y>window.innerHeight){ p.y=0; p.x=Math.random()*window.innerWidth; }
+  });
+  requestAnimationFrame(drawBG);
+}
+drawBG();
+
+updateCountdown();
+startTimer();
+</script>
+</body>
+</html>

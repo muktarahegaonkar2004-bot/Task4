@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add/Edit Event</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-black text-cyan-400 min-h-screen flex flex-col items-center p-6">
+
+<h1 class="text-4xl font-bold mb-6 neon-text">➕ Add / Edit Event</h1>
+
+<div class="flex flex-col gap-4 w-full max-w-md">
+  <input type="text" id="event-title" placeholder="Event Title" class="input">
+  <input type="text" id="event-desc" placeholder="Event Description" class="input">
+  <input type="datetime-local" id="event-date" class="input">
+  <select id="event-theme" class="input">
+    <option value="cyan">Cyan Neon</option>
+    <option value="pink">Pink Neon</option>
+    <option value="green">Green Neon</option>
+  </select>
+  <input type="file" id="event-image" accept="image/*" class="input">
+  <button id="save-event-btn" class="btn">Save Event</button>
+  <a href="index.html" class="btn">Back to Dashboard</a>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+// Save Event Logic
+document.getElementById('save-event-btn').addEventListener('click', () => {
+  const title=document.getElementById('event-title').value||'Untitled';
+  const desc=document.getElementById('event-desc').value||'';
+  const date=document.getElementById('event-date').value;
+  const theme=document.getElementById('event-theme').value;
+  const image=document.getElementById('event-image').files[0] ? URL.createObjectURL(document.getElementById('event-image').files[0]) : '';
+  if(!date) return alert('Select a date!');
+  let events = JSON.parse(localStorage.getItem('neonEvents')) || [];
+  events.push({title, desc, date, theme, image, paused:false});
+  localStorage.setItem('neonEvents', JSON.stringify(events));
+  window.location.href = 'index.html';
+});
+</script>
+</body>
+</html>

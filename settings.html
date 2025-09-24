@@ -1,0 +1,36 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-black text-cyan-400 flex flex-col items-center min-h-screen p-6">
+<h1 class="text-4xl font-bold mb-6 neon-text">⚙️ Settings</h1>
+
+<div class="flex flex-col gap-4 w-full max-w-md">
+  <label>Theme</label>
+  <select id="theme-select" class="input">
+    <option value="cyan">Cyan Neon</option>
+    <option value="pink">Pink Neon</option>
+    <option value="green">Green Neon</option>
+  </select>
+
+  <label>Timer Format</label>
+  <select id="format-select" class="input">
+    <option value="24">24-hour</option>
+    <option value="12">12-hour</option>
+  </select>
+
+  <label>Notifications</label>
+  <select id="notif-select" class="input">
+    <option value="on">ON</option>
+    <option value="off">OFF</option>
+  </select>
+
+  <a href="index.html" class="btn mt-4">Back to Dashboard</a>
+</div>
+</body>
+</html>
